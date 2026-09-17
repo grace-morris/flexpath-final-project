@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { parseErrorMessage } from "../api/apiClient";
 
 const BASE_URL = "/api";
 
@@ -68,8 +69,8 @@ function LoginPage() {
           body: JSON.stringify({ username, password }),
         });
         if (!registerResponse.ok) {
-          const message = await registerResponse.text();
-          throw new Error(message || "Could not create that account.");
+          const message = await parseErrorMessage(registerResponse, "Could not create that account.");
+          throw new Error(message);
         }
       }
       await logIn(username, password);

@@ -1,6 +1,22 @@
 const BASE_URL = "/api";
 
 /**
+ * Pulls a readable message out of the JSON response
+ */
+export async function parseErrorMessage(response, fallback) {
+  const text = await response.text();
+  try {
+    const body = JSON.parse(text);
+    if (body && typeof body.message === "string" && body.message.length > 0) {
+      return body.message;
+    }
+  } catch {
+    // Body wasn't JSON - fall through and use the raw text/fallback below.
+  }
+  return text || fallback;
+}
+
+/**
  * Fetch wrapper to attach the JWT, parse JSON, and throw errors
  */
 async function request(path, { method = "GET", token, body } = {}) {
@@ -24,8 +40,8 @@ async function request(path, { method = "GET", token, body } = {}) {
 }
 
   if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || `Request to ${path} failed with status ${response.status}`);
+    const message = await parseErrorMessage(response, `Request to ${path} failed with status ${response.status}`);
+    throw new Error(message);
   }
 
   if (response.status === 204) {

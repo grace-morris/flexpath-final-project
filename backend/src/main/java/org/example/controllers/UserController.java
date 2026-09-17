@@ -2,6 +2,7 @@ package org.example.controllers;
 
 import org.example.models.User;
 import org.example.daos.UserDao;
+import org.example.exceptions.DaoException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -56,7 +57,11 @@ public class UserController {
     @PostMapping
     @PreAuthorize("permitAll()")
     public User create(@RequestBody User user) {
-        return userDao.createUser(user);
+        try {
+            return userDao.createUser(user);
+        } catch (DaoException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
+        }
     }
 
     /**

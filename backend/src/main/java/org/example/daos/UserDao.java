@@ -4,6 +4,7 @@ import org.example.exceptions.DaoException;
 import org.example.models.User;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -67,12 +68,14 @@ public class UserDao {
      * @param user The user to create.
      * @return User The created user.
      */
-    public User createUser(User user) {
+        public User createUser(User user) {
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         String sql = "INSERT INTO users (username, password) VALUES (?,?);";
         try {
             jdbcTemplate.update(sql, user.getUsername(), hashedPassword);
             return getUserByUsername(user.getUsername());
+        } catch (DuplicateKeyException e) {
+            throw new DaoException("That username is already taken.");
         } catch (EmptyResultDataAccessException e) {
             throw new DaoException("Failed to create user.");
         }

@@ -5,8 +5,6 @@ import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/re
 import LoginPage from "./LoginPage";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
-
-// See RequireAuth.test.jsx for why this is needed.
 afterEach(cleanup);
 
 /**
@@ -211,6 +209,29 @@ describe("LoginPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Register" }));
 
     expect(await screen.findByText("Username is already taken.")).toBeInTheDocument();
+    expect(setAuth).not.toHaveBeenCalled();
+  });
+
+  test("a failed registration with a Spring-style JSON error body shows just the message, not the raw JSON", async () => {
+    global.fetch.mockImplementation((url) => {
+      if (url === "/api/users") {
+        return Promise.resolve(
+          fakeResponse({
+            ok: false,
+            text: JSON.stringify({ status: 409, error: "Conflict", message: "That username is already taken." }),
+          })
+        );
+      }
+      return Promise.reject(new Error(`Unexpected fetch: ${url} - login should not have been attempted`));
+    });
+
+    render(<LoginPage />);
+    fireEvent.click(screen.getByText("Need an account? Register"));
+    fireEvent.change(screen.getByPlaceholderText("Username"), { target: { value: "admin" } });
+    fireEvent.change(screen.getByPlaceholderText("Password"), { target: { value: "hunter2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Register" }));
+
+    expect(await screen.findByText("That username is already taken.")).toBeInTheDocument();
     expect(setAuth).not.toHaveBeenCalled();
   });
 
