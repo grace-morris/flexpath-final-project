@@ -48,17 +48,17 @@ Prerequisites
   MySQL Server
 
 Database Setup
-  Start your local MySQL server.
-  Run the script in database/create-database.sql against your MySQL instance. This drops and recreates the flexpath_final database and   seeds it with an admin and a regular user account.
-   mysql -u root -p < database/create-database.sql
-  Note: this script fully resets the database (drop + recreate) every time it's run, so any data you've added — including registered   accounts — will be wiped if you re-run it. Re-run it whenever the schema changes, and expect to re-register test accounts afterward.
+- Start your local MySQL server.
+- Run the script in database/create-database.sql against your MySQL instance. This drops and recreates the flexpath_final database and   seeds it with an admin and a regular user account.
+- mysql -u root -p < database/create-database.sql
+- Note: this script fully resets the database (drop + recreate) every time it's run, so any data you've added — including registered   accounts — will be wiped if you re-run it. Re-run it whenever the schema changes, and expect to re-register test accounts afterward.
 
 Backend Setup
-  In backend/src/main/resources/application.properties, set your own local MySQL credentials:
-  properties
-   spring.datasource.url=jdbc:mysql://localhost:3306/flexpath_final
-   spring.datasource.username=[your MySQL username]
-   spring.datasource.password=[your MySQL password]
+- In backend/src/main/resources/application.properties, set your own local MySQL credentials:
+- properties
+-   spring.datasource.url=jdbc:mysql://localhost:3306/flexpath_final
+-   spring.datasource.username=[your MySQL username]
+-   spring.datasource.password=[your MySQL password]
 
 Do not commit real credentials to source control — keep this file untracked or use environment variables/a secrets file if you want to share the project publicly.
 
@@ -68,9 +68,9 @@ From the backend directory, run:
 The API will be available at http://localhost:8080.
 
 Frontend Setup
-  From the frontend directory, install dependencies and start the dev server:
-     npm install
-     npm run dev
+- From the frontend directory, install dependencies and start the dev server:
+-   npm install
+  - npmm run dev
   The app will be available at the URL Vite prints (typically http://localhost:5173).
 
 
